@@ -1,20 +1,76 @@
-# MyP Compiler
+<div align="center">
 
-A compiler for **MyP**, a Pascal-inspired imperative language, developed for the Compilation Project at **ENSEIRB-MATMECA – Bordeaux INP (2026–2027)**.
+# 🧮 MyP Compiler
 
-The compiler translates MyP source code into **P-Code** (a stack-machine assembly emulated through C macros). The generated C file is then compiled with GCC into a native executable.
+**A compiler for MyP, a Pascal-inspired imperative language —
+Flex/Bison front end, typed code generation, and a P-Code stack machine target.**
 
-## Implemented Features
+[![C](https://img.shields.io/badge/C-Compiler%20Implementation-A8B9CC?logo=c&logoColor=white)]()
+[![Flex](https://img.shields.io/badge/Flex-Lexical%20Analysis-4B8BBE)]()
+[![Bison](https://img.shields.io/badge/Bison-Syntax%20Analysis-8E44AD)]()
+[![P-Code](https://img.shields.io/badge/P--Code-Stack%20Machine-orange)]()
+[![GCC](https://img.shields.io/badge/GCC-Native%20Build-FFC107?logo=gnu&logoColor=black)]()
+[![Make](https://img.shields.io/badge/Make-Build%20System-6D00CC)]()
+[![Phases](https://img.shields.io/badge/phases-I%20→%20VI%20done-brightgreen.svg)]()
+[![ENSEIRB](https://img.shields.io/badge/ENSEIRB--MATMECA-Bordeaux%20INP-003A70)]()
+
+</div>
+
+---
+
+> This README describes **only what is actually implemented and functional today**, with a clear
+> explanation of how each piece works. Unimplemented pieces are listed separately in [§3](#3-whats-not-implemented-yet),
+> without ever being presented as operational.
+
+## 📑 Table of contents
+
+- [1. Overview](#1-overview)
+  - [1.1 What this compiler does](#11-what-this-compiler-does)
+  - [1.2 End-to-end compilation flow](#12-end-to-end-compilation-flow)
+- [2. Implemented features](#2-implemented-features)
+- [3. What's not implemented yet](#3-whats-not-implemented-yet)
+- [4. Quick start](#4-quick-start)
+- [5. MyP example](#5-myp-example)
+- [6. Tests](#6-tests)
+- [7. Project structure](#7-project-structure)
+- [8. Technologies](#8-technologies)
+- [9. Academic context](#9-academic-context)
+
+---
+
+## 1. Overview
+
+### 1.1 What this compiler does
+
+MyP is a small Pascal-inspired language with typed variables (`int`, `float`), arithmetic and boolean expressions, conditionals, loops, sub-blocks and functions. The compiler translates MyP source code into **P-Code**, a stack-machine assembly emulated through C macros (`src/PCode/PCode.h`). The generated C file is then compiled with GCC into a native executable.
+
+### 1.2 End-to-end compilation flow
+
+```text
+ prog.myp ──► Flex (myp.l) ──► Bison (myp.y) ──► P-Code (C file) ──► GCC + PCode.c ──► executable
+              tokens           parsing, type       printed on           stack machine
+                               checking, code      stdout               runtime
+                               generation
+```
+
+- The compiler reads MyP source from **standard input** and writes P-Code to **standard output**.
+- Code is generated while parsing (syntax-directed translation): each grammar action prints the matching P-Code instructions.
+- The symbol table (`Table_des_symboles.c`) tracks each variable's type, stack offset and block depth.
+- The result of a program (the value of the last expression of the main block) is returned as the **exit code**.
+
+---
+
+## 2. Implemented features
 
 | Phase | Topic | Status |
 |-------|-------|--------|
-| I | Arithmetic expressions | Done |
-| II | Types and conversions | Done |
-| III | Global variables | Done |
-| IV | Conditionals and loops | Done |
-| V | Sub-blocks and local variables | Done |
-| VI | Functions | Done |
-| VII | Nested functions (bonus) | Not implemented |
+| I | Arithmetic expressions | ✅ Done |
+| II | Types and conversions | ✅ Done |
+| III | Global variables | ✅ Done |
+| IV | Conditionals and loops | ✅ Done |
+| V | Sub-blocks and local variables | ✅ Done |
+| VI | Functions | ✅ Done |
+| VII | Nested functions (bonus) | ❌ Not implemented |
 
 ### Phase I – Arithmetic Expressions
 - Integer (`NUM`) and floating-point (`DEC`) constants.
@@ -51,47 +107,34 @@ The compiler translates MyP source code into **P-Code** (a stack-machine assembl
 - Calls, including nested calls such as `f(g(x), y)`, with checks on the number and the types of arguments.
 - Recursion (for example `fact`).
 
-## Technologies
+---
 
-- **C**: compiler implementation
-- **Flex**: lexical analysis
-- **Bison**: syntax analysis and code generation (syntax-directed translation)
-- **P-Code**: target stack machine (`src/PCode/PCode.h`, `PCode.c`)
-- **GCC**: compilation of the generated P-Code
+## 3. What's not implemented yet
 
-## Project Structure
+- **Phase VII (nested functions)** is not implemented.
+- Functions return `int` or `float` only, with at most 10 parameters.
+- Errors stop the compilation at the first problem and are reported on `stderr`.
+- The P-Code stack has a fixed size (`SIZE` in `PCode.h`).
 
-```text
-myp-compiler/
-├── Makefile                  # Top-level build: builds src/ and copies ./myp
-├── src/
-│   ├── myp.l                 # Flex lexer
-│   ├── myp.y                 # Bison grammar and code generation
-│   ├── Table_des_symboles.c/h  # Symbol table (types, offsets, depth, functions)
-│   ├── Table_des_chaines.c/h   # String table for identifiers
-│   ├── PCode/                # P-Code definition and runtime (PCode.h, PCode.c)
-│   └── run                   # Helper script: ./run <name> compiles <name>.myp
-├── test/                     # MyP examples (exN.M.myp) and generated P-Code
-└── README.md
-```
+---
 
-## Requirements
+## 4. Quick start
+
+### Requirements
 
 - `gcc`
 - `flex`
 - `bison`
 - `make`
 
-## Build
+### Build
 
 ```bash
 make          # builds src/ and copies the compiler to ./myp
 make clean    # removes generated files
 ```
 
-## Usage
-
-The compiler reads MyP source from **standard input** and writes the generated P-Code (a C file) to **standard output**.
+### Compile and run a MyP program
 
 1. Translate a MyP program into P-Code:
 
@@ -105,13 +148,15 @@ The compiler reads MyP source from **standard input** and writes the generated P
    gcc -I src/PCode -o ex6.3 ex6.3_pcode.c src/PCode/PCode.c
    ```
 
-3. Run it. The program's result (the value of the last expression of the main block) is returned as the **exit code**:
+3. Run it. The program's result is returned as the **exit code**:
 
    ```bash
    ./ex6.3 ; echo $?     # prints 3
    ```
 
-## MyP Example
+---
+
+## 5. MyP example
 
 ```pascal
 program exemple;
@@ -129,7 +174,9 @@ end.
 
 Comments are written between `{` and `}`. Every instruction ends with `;`.
 
-## Tests
+---
+
+## 6. Tests
 
 The `test/` directory contains one example per feature, grouped by phase:
 
@@ -157,14 +204,37 @@ Some examples are intentional special cases:
 - `ex4.2` contains a loop that never terminates (`x` is never modified), so it runs until stopped. Hence the `timeout` above.
 - `ex5.4` checks variable shadowing: the inner `x` hides the outer one, and the outer value (`0`) is restored after the block.
 
-## Known Limitations
+---
 
-- Phase VII (nested functions) is not implemented.
-- Functions return `int` or `float` only; at most 10 parameters per function.
-- Errors stop the compilation at the first problem and are reported on `stderr`.
-- The P-Code stack has a fixed size (`SIZE` in `PCode.h`).
+## 7. Project structure
 
-## Academic Context
+```text
+myp-compiler/
+├── Makefile                    # Top-level build: builds src/ and copies ./myp
+├── src/
+│   ├── myp.l                   # Flex lexer
+│   ├── myp.y                   # Bison grammar and code generation
+│   ├── Table_des_symboles.c/h  # Symbol table (types, offsets, depth, functions)
+│   ├── Table_des_chaines.c/h   # String table for identifiers
+│   ├── PCode/                  # P-Code definition and runtime (PCode.h, PCode.c)
+│   └── run                     # Helper script: ./run <name> compiles <name>.myp
+├── test/                       # MyP examples (exN.M.myp) and generated P-Code
+└── README.md
+```
+
+---
+
+## 8. Technologies
+
+- **C**: compiler implementation
+- **Flex**: lexical analysis
+- **Bison**: syntax analysis and code generation (syntax-directed translation)
+- **P-Code**: target stack machine (`src/PCode/PCode.h`, `PCode.c`)
+- **GCC**: compilation of the generated P-Code
+
+---
+
+## 9. Academic context
 
 **Institution:** ENSEIRB-MATMECA – Bordeaux INP
 **Academic Year:** 2026–2027
