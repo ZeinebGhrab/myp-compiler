@@ -1,0 +1,29 @@
+#include "PCode.h"
+
+#include <stdio.h>
+
+/* (Optionnal) functions' target PCode */
+
+int main() {
+/* Starting (main) program target PCode */
+
+// Declare variable x of type int with offset 0 at depth 0
+LOADI(0) // initial integer value for x
+LOADI(3)
+
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(0) // apply offset 0
+STORE // storing variable value
+LOADI(1)
+LOADI(2)
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(0) // apply offset 0
+LOAD // loading x (right) value on stack
+MULTI
+ADDI
+
+/* Stoping (main) program target PCode */
+return stack[sp-1].int_value;
+}

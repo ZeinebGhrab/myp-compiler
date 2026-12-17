@@ -1,0 +1,41 @@
+#include "PCode.h"
+
+#include <stdio.h>
+
+/* (Optionnal) functions' target PCode */
+
+
+void call_add(){
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-2) // apply offset -2
+LOAD // loading x (right) value on stack
+// loading y adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-1) // apply offset -1
+LOAD // loading y (right) value on stack
+ADDI
+
+// loading add adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-3) // apply offset -3
+STORE // storing return value
+}// Stop compiling function
+
+// removing variable y in TDS at depth 1
+// removing variable x in TDS at depth 1
+int main() {
+/* Starting (main) program target PCode */
+
+// loading default return value for function add
+LOADI(0)
+LOADI(1)
+LOADI(2)
+SAVEBP
+CALL(call_add)
+RESTOREBP
+DROP(2)
+
+/* Stoping (main) program target PCode */
+return stack[sp-1].int_value;
+}

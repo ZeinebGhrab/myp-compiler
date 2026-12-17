@@ -1,0 +1,31 @@
+#include "PCode.h"
+
+#include <stdio.h>
+
+/* (Optionnal) functions' target PCode */
+
+
+void call_toOne(){
+LOADI(1)
+
+// loading toOne adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-2) // apply offset -2
+STORE // storing return value
+}// Stop compiling function
+
+// removing variable x in TDS at depth 1
+int main() {
+/* Starting (main) program target PCode */
+
+// loading default return value for function toOne
+LOADI(0)
+LOADI(2)
+SAVEBP
+CALL(call_toOne)
+RESTOREBP
+DROP(1)
+
+/* Stoping (main) program target PCode */
+return stack[sp-1].int_value;
+}

@@ -1,0 +1,68 @@
+#include "PCode.h"
+
+#include <stdio.h>
+
+/* (Optionnal) functions' target PCode */
+
+
+void call_fact(){
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-1) // apply offset -1
+LOAD // loading x (right) value on stack
+LOADI(1)
+LTI
+
+// Debut conditionelle 0
+IFN(False_0)
+// la condition 0 est vraie
+LOADI(1)
+
+// loading fact adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-2) // apply offset -2
+STORE // storing return value
+GOTO(End_0)
+False_0:
+// la condition 0 est fausse
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-1) // apply offset -1
+LOAD // loading x (right) value on stack
+// loading default return value for function fact
+LOADI(0)
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-1) // apply offset -1
+LOAD // loading x (right) value on stack
+LOADI(1)
+SUBI
+SAVEBP
+CALL(call_fact)
+RESTOREBP
+DROP(1)
+MULTI
+
+// loading fact adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(-2) // apply offset -2
+STORE // storing return value
+End_0:
+// Fin conditionelle 0
+}// Stop compiling function
+
+// removing variable x in TDS at depth 1
+int main() {
+/* Starting (main) program target PCode */
+
+// loading default return value for function fact
+LOADI(0)
+LOADI(3)
+SAVEBP
+CALL(call_fact)
+RESTOREBP
+DROP(1)
+
+/* Stoping (main) program target PCode */
+return stack[sp-1].int_value;
+}

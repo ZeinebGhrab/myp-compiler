@@ -1,0 +1,53 @@
+#include "PCode.h"
+
+#include <stdio.h>
+
+/* (Optionnal) functions' target PCode */
+
+int main() {
+/* Starting (main) program target PCode */
+
+// Declare variable x of type float with offset 0 at depth 0
+LOADF(0.0) // initial float value for x
+// Declare variable y of type float with offset 1 at depth 0
+LOADF(0.0) // initial float value for y
+LOADF(0.000000)
+
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(0) // apply offset 0
+STORE // storing variable value
+
+ // Entering standalone block at depth 1
+SAVEBP
+// Declare variable x of type int with offset 1 at depth 1
+LOADI(0) // initial integer value for x
+LOADI(1)
+
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(1) // apply offset 1
+STORE // storing variable value
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(1) // apply offset 1
+LOAD // loading x (right) value on stack
+I2F2
+
+// loading y adress (left value) in stack
+LOADBP // accessing non local variable from a stand alone block
+LOAD // access upper block
+SHIFT(1) // apply offset 1
+STORE // storing variable value
+RESTOREBP
+//Exiting stand alone block at depth 1
+// removing variable(s) in TDS at depth 1
+// removing variable x in TDS at depth 1
+// loading y adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(1) // apply offset 1
+LOAD // loading y (right) value on stack
+
+/* Stoping (main) program target PCode */
+return (int) stack[sp-1].float_value; // float -> int
+}

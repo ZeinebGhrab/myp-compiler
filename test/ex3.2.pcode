@@ -1,0 +1,32 @@
+#include "PCode.h"
+
+#include <stdio.h>
+
+/* (Optionnal) functions' target PCode */
+
+int main() {
+/* Starting (main) program target PCode */
+
+// Declare variable x of type float with offset 0 at depth 0
+LOADF(0.0) // initial float value for x
+LOADI(3)
+I2F2
+
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(0) // apply offset 0
+STORE // storing variable value
+LOADI(1)
+// loading x adress (left value) in stack
+LOADBP // load current BP address
+SHIFT(0) // apply offset 0
+LOAD // loading x (right) value on stack
+LOADI(2)
+I2F2
+MULTF
+I2F1
+ADDF
+
+/* Stoping (main) program target PCode */
+return (int) stack[sp-1].float_value; // float -> int
+}

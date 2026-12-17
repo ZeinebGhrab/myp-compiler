@@ -1,0 +1,32 @@
+# Compiled executables
+myp
+
+# Generated P-Code files
+*.p
+*.pcode
+
+# Object files
+*.o
+
+# Generated Flex/Bison files
+lex.yy.c
+myp.tab.c
+myp.tab.h
+y.tab.c
+y.tab.h
+
+# Temporary files
+*.tmp
+*.log
+*~
+
+# macOS metadata files
+.DS_Store
+._*
+
+# IDE files
+.vscode/
+.idea/
+
+# Windows files
+Thumbs.db

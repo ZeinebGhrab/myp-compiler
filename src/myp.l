@@ -20,7 +20,7 @@
 
 
 "program"                { return PRG;}
-"function"               { return FUN;}
+"fun"                    { return FUN;}
 
 "var"                    { return VAR;}
 "begin"                  { return BIN;}

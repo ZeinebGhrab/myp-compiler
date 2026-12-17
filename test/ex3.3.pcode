@@ -1,0 +1,12 @@
+#include "PCode.h"
+
+#include <stdio.h>
+
+/* (Optionnal) functions' target PCode */
+
+int main() {
+/* Starting (main) program target PCode */
+
+// Declare variable x of type int with offset 0 at depth 0
+LOADI(0) // initial integer value for x
+LOADF(3.500000)
