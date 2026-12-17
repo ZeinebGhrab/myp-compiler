@@ -236,9 +236,9 @@ myp-compiler/
 
 ## 9. Academic context
 
-**Institution:** ENSEIRB-MATMECA – Bordeaux INP \n
-**Academic Year:** 2026–2027 \n
-**Project:** Compilation – MyP to P-Code Compiler
+- **Institution:** ENSEIRB-MATMECA – Bordeaux INP 
+- **Academic Year:** 2026–2027 
+- **Project:** Compilation – MyP to P-Code Compiler
 
 ---
 
